@@ -1,0 +1,51 @@
+server:
+  port: 8060
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      routes:
+        - id: post-service
+          uri: lb://POST-SERVICE
+          predicates:
+            - Path=/posts/**
+
+        - id: like-service
+          uri: lb://LIKE-SERVICE
+          predicates:
+            - Path=/likes/**
+
+        - id: auth-service
+          uri: lb://AUTH-SERVICE
+          predicates:
+            - Path=/auth/**
+
+        - id: order-service
+          uri: lb://ORDERSERVICEKAFKAPRODUCERS
+          predicates:
+            - Path=/orders/**
+
+  zipkin:
+    base-url: http://localhost:9411
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    fetch-registry: true
+    register-with-eureka: true
+
+  instance:
+    instance-id: ${spring.application.name}:${server.port}
+    prefer-ip-address: true
+
+jwt:
+  secret: my-super-secret-key-change-this-in-prod-my-super-secret-key
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
